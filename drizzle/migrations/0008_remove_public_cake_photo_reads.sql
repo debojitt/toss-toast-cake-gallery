@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Only active catalogue cakes can be viewed" ON storage.objects;

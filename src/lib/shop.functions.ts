@@ -36,7 +36,8 @@ export const listCakes = createServerFn({ method: "GET" }).handler(async () => {
   if (error) throw new Error("The cake gallery is temporarily unavailable.");
   if (!data?.length) return [];
 
-  const { data: signed, error: signedError } = await db.storage
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: signed, error: signedError } = await supabaseAdmin.storage
     .from("toss-and-toast-cakes")
     .createSignedUrls(data.map((cake) => cake.storage_path), 60 * 60 * 24);
   if (signedError) throw new Error("Cake photos could not be loaded.");
@@ -147,7 +148,8 @@ export const removeCake = createServerFn({ method: "POST" })
       _storage_path: data.storagePath,
     });
     if (reserveError || !reserved) throw new Error("The cake could not be removed.");
-    const { error: storageError } = await db.storage.from("toss-and-toast-cakes").remove([data.storagePath]);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: storageError } = await supabaseAdmin.storage.from("toss-and-toast-cakes").remove([data.storagePath]);
     if (storageError) throw new Error("The photo could not be removed. Please try again.");
     const { data: hidden, error } = await db.rpc("hide_cake", {
       _password: password,
@@ -186,7 +188,8 @@ export const getBirthdayLink = createServerFn({ method: "GET" })
     if (!gift) return null;
     let cakeUrl: string | null = null;
     if (gift.cake_path) {
-      const { data: signed, error: signedError } = await db.storage
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: signed, error: signedError } = await supabaseAdmin.storage
         .from("toss-and-toast-cakes")
         .createSignedUrl(gift.cake_path, 60 * 60 * 24);
       if (!signedError) cakeUrl = signed.signedUrl;
