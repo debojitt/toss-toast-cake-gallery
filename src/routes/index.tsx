@@ -43,6 +43,7 @@ import {
   reserveCakeUpload,
   setCakeFeatured,
 } from "@/lib/shop.functions";
+import { buildCakeOrderHref, CAKE_FLAVOURS, CAKE_WEIGHTS } from "@/lib/shop-domain";
 
 type Cake = Awaited<ReturnType<typeof listCakes>>[number];
 type BirthdayLink = Awaited<ReturnType<typeof listBirthdayLinks>>[number];
@@ -81,7 +82,10 @@ function ShopPage() {
   const [newBirthdayUrl, setNewBirthdayUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
-  const [orderSize, setOrderSize] = useState("6 inch");
+  const [orderSize, setOrderSize] = useState<string>("1 kg");
+  const [orderFlavour, setOrderFlavour] = useState<string>("Chocolate");
+  const [orderText, setOrderText] = useState("");
+  const [customWeight, setCustomWeight] = useState("");
   const [orderDate, setOrderDate] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [relationship, setRelationship] = useState<Relation>("girlfriend");
@@ -112,6 +116,13 @@ function ShopPage() {
     void refreshCakes();
     void getOwner().then((result) => setOwnerUnlocked(result.unlocked));
   }, []);
+
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("cake");
+    if (!wanted || !cakes.length) return;
+    const found = cakes.find((cake) => cake.id === wanted);
+    if (found) setSelectedCake(found);
+  }, [cakes]);
 
   useEffect(() => {
     if (ownerUnlocked) void getBirthdayHistory().then(setBirthdayLinks).catch(() => undefined);
@@ -207,9 +218,9 @@ function ShopPage() {
   }
 
   function orderMessage(cake: Cake) {
-    const dateText = orderDate ? ` I’d love it for ${new Date(`${orderDate}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.` : "";
-    const text = `Hi Toss & Toast! I’d love a custom cake inspired by this design. Cake reference: ${cake.id.slice(0, 8)}. Size: ${orderSize}.${dateText} Could you share the flavours and details?`;
-    return `https://wa.me/919706050166?text=${encodeURIComponent(text)}`;
+    const origin = typeof window === "undefined" ? "https://cake-gallery-tossandtoast.lovable.app" : window.location.origin;
+    const weight = orderSize === "Custom" ? `Custom${customWeight.trim() ? ` (${customWeight.trim()})` : ""}` : orderSize;
+    return buildCakeOrderHref({ cakeReference: cake.id.slice(0, 8), cakeLink: `${origin}/?cake=${cake.id}`, weight, flavour: orderFlavour, ...(orderDate ? { date: orderDate } : {}), cakeText: orderText });
   }
 
   async function createBirthdaySurprise(event: React.FormEvent<HTMLFormElement>) {
@@ -321,12 +332,12 @@ function ShopPage() {
         <a href="https://wa.me/919706050166" target="_blank" rel="noreferrer">Say hello <ArrowRight size={14} /></a>
       </footer>
 
-      <Dialog open={Boolean(selectedCake)} onOpenChange={(open) => { if (!open) setSelectedCake(null); }}>
+      <Dialog open={Boolean(selectedCake)} onOpenChange={(open) => { if (!open) { setSelectedCake(null); if (window.location.search) window.history.replaceState(null, "", window.location.pathname); } }}>
         <DialogContent className="cake-dialog">
           {selectedCake && <>
             <img className="cake-dialog-image" src={selectedCake.imageUrl} alt="Selected celebration cake inspiration" />
-            <DialogHeader><span className="eyebrow">A LITTLE INSPIRATION GOES A LONG WAY</span><DialogTitle>Let’s make one like this.</DialogTitle><DialogDescription>Choose a size and date. We’ll put together a message with this cake reference for Toss & Toast.</DialogDescription></DialogHeader>
-            <div className="order-fields"><label>Size<select value={orderSize} onChange={(event) => setOrderSize(event.target.value)}><option>6 inch</option><option>8 inch</option><option>10 inch</option><option>Custom size</option></select></label><label>Needed for (optional)<Input type="date" value={orderDate} onChange={(event) => setOrderDate(event.target.value)} /></label></div>
+            <DialogHeader><span className="eyebrow">A LITTLE INSPIRATION GOES A LONG WAY</span><DialogTitle>Let’s make one like this.</DialogTitle><DialogDescription>Pick the weight, flavour and date. We’ll send Toss & Toast this cake’s link with all your details.</DialogDescription></DialogHeader>
+            <div className="order-fields"><label>Weight<select value={orderSize} onChange={(event) => setOrderSize(event.target.value)}>{CAKE_WEIGHTS.map((weight) => <option key={weight}>{weight}</option>)}</select></label>{orderSize === "Custom" && <label>Your weight<Input value={customWeight} maxLength={30} onChange={(event) => setCustomWeight(event.target.value)} placeholder="e.g. 3 kg, 2 tier" /></label>}<label>Flavour<select value={orderFlavour} onChange={(event) => setOrderFlavour(event.target.value)}>{CAKE_FLAVOURS.map((flavour) => <option key={flavour}>{flavour}</option>)}</select></label><label>Needed on (optional)<Input type="date" value={orderDate} onChange={(event) => setOrderDate(event.target.value)} /></label><label className="order-wide">Message on cake (optional)<Input value={orderText} maxLength={60} onChange={(event) => setOrderText(event.target.value)} placeholder="Happy Birthday Riya!" /></label></div>
             <Button asChild className="dialog-whatsapp"><a href={orderMessage(selectedCake)} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Get a similar custom cake</a></Button>
             <p className="dialog-footnote">Your message will open in WhatsApp, ready for you to send.</p>
           </>}
