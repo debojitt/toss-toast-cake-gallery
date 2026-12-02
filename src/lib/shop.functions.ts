@@ -170,7 +170,7 @@ export const createBirthdayLink = createServerFn({ method: "POST" })
       _relationship: data.relationship,
       _recipient_name: data.recipientName,
       _sender_name: data.senderName,
-      _cake_id: data.cakeId,
+      ...(data.cakeId ? { _cake_id: data.cakeId } : {}),
     });
     if (error || !slug) throw new Error("Your birthday surprise could not be saved.");
     return { slug };
