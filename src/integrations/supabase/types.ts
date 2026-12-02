@@ -26,6 +26,7 @@ export type Database = {
           sender_name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           cake_id?: string | null
           created_at?: string
@@ -63,6 +64,7 @@ export type Database = {
           expires_at: string
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           storage_path: string
@@ -82,6 +84,7 @@ export type Database = {
           sort_order: number
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -105,6 +108,7 @@ export type Database = {
           expires_at: string
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           storage_path: string
@@ -122,6 +126,7 @@ export type Database = {
           locked_until: string | null
           password_hash: string
         }
+        ComputedFields: never
         Insert: {
           failed_attempts?: number
           id?: number
