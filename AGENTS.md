@@ -32,3 +32,4 @@ use the editor.
 ## Application architecture
 
 - Keep cake photos and birthday wishes in Lovable Cloud; public reads use narrow RLS/RPC access, while every owner-only cake mutation validates the shared password server-side and never persists it in browser storage. This keeps the public catalogue shareable without exposing management controls.
+- Serve shareable cake photos through short server-generated links that resolve only active catalogue entries to signed private images, so WhatsApp links stay compact without making storage public.

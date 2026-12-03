@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BIRTHDAY_RELATIONSHIPS, CAKE_WEIGHTS, buildCakeOrderHref, WHATSAPP_NUMBER } from "@/lib/shop-domain";
+import { BIRTHDAY_RELATIONSHIPS, CAKE_WEIGHTS, buildCakeOrderHref, buildCakePhotoHref, WHATSAPP_NUMBER } from "@/lib/shop-domain";
 
 const base = { cakeLink: "https://example.com/cake-photo.jpg?token=abc", weight: "1 kg" };
 
@@ -8,6 +8,11 @@ describe("Toss & Toast shop details", () => {
   it("uses the WhatsApp contact supplied by the shop owner", () => {
     expect(WHATSAPP_NUMBER).toBe("919706050166");
     expect(buildCakeOrderHref(base)).toContain("https://wa.me/919706050166?");
+  });
+
+  it("creates a short cake-photo link using the cake serial", () => {
+    expect(buildCakePhotoHref("https://shop.example", "12345678-abcd-efab-cdef-1234567890ab"))
+      .toBe("https://shop.example/photo/12345678");
   });
 
   it("offers a birthday surprise for each requested relationship", () => {

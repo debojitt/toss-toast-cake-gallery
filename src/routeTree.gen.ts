@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BirthdaySlugRouteImport } from './routes/birthday.$slug'
+import { Route as PhotoSerialRouteImport } from './routes/photo.$serial'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const BirthdaySlugRoute = BirthdaySlugRouteImport.update({
   path: '/birthday/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PhotoSerialRoute = PhotoSerialRouteImport.update({
+  id: '/photo/$serial',
+  path: '/photo/$serial',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/birthday/$slug': typeof BirthdaySlugRoute
+  '/photo/$serial': typeof PhotoSerialRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/birthday/$slug': typeof BirthdaySlugRoute
+  '/photo/$serial': typeof PhotoSerialRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/birthday/$slug': typeof BirthdaySlugRoute
+  '/photo/$serial': typeof PhotoSerialRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/birthday/$slug'
+  fullPaths: '/' | '/birthday/$slug' | '/photo/$serial'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/birthday/$slug'
-  id: '__root__' | '/' | '/birthday/$slug'
+  to: '/' | '/birthday/$slug' | '/photo/$serial'
+  id: '__root__' | '/' | '/birthday/$slug' | '/photo/$serial'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BirthdaySlugRoute: typeof BirthdaySlugRoute
+  PhotoSerialRoute: typeof PhotoSerialRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BirthdaySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/photo/$serial': {
+      id: '/photo/$serial'
+      path: '/photo/$serial'
+      fullPath: '/photo/$serial'
+      preLoaderRoute: typeof PhotoSerialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BirthdaySlugRoute: BirthdaySlugRoute,
+  PhotoSerialRoute: PhotoSerialRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

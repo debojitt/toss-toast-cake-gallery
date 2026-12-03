@@ -43,7 +43,7 @@ import {
   reserveCakeUpload,
   setCakeFeatured,
 } from "@/lib/shop.functions";
-import { buildCakeOrderHref, CAKE_FLAVOURS, CAKE_WEIGHTS } from "@/lib/shop-domain";
+import { buildCakeOrderHref, buildCakePhotoHref, CAKE_FLAVOURS, CAKE_WEIGHTS } from "@/lib/shop-domain";
 
 type Cake = Awaited<ReturnType<typeof listCakes>>[number];
 type BirthdayLink = Awaited<ReturnType<typeof listBirthdayLinks>>[number];
@@ -219,7 +219,7 @@ function ShopPage() {
 
   function orderMessage(cake: Cake) {
     const weight = orderSize === "Custom" ? `Custom${customWeight.trim() ? ` (${customWeight.trim()})` : ""}` : orderSize;
-    return buildCakeOrderHref({ cakeLink: cake.imageUrl, weight, flavour: orderFlavour, ...(orderDate ? { date: orderDate } : {}), cakeText: orderText });
+    return buildCakeOrderHref({ cakeLink: buildCakePhotoHref(window.location.origin, cake.id), weight, flavour: orderFlavour, ...(orderDate ? { date: orderDate } : {}), cakeText: orderText });
   }
 
   async function createBirthdaySurprise(event: React.FormEvent<HTMLFormElement>) {

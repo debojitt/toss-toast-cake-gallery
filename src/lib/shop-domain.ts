@@ -6,6 +6,10 @@ export type BirthdayRelationship = (typeof BIRTHDAY_RELATIONSHIPS)[number];
 export const CAKE_WEIGHTS = ["500 gm", "1 kg", "1.5 kg", "2 kg", "Custom"] as const;
 export const CAKE_FLAVOURS = ["Chocolate", "Vanilla", "Red velvet", "Butterscotch", "Pineapple", "Black forest", "Ask me"] as const;
 
+export function buildCakePhotoHref(origin: string, cakeId: string): string {
+  return new URL(`/photo/${cakeId.slice(0, 8)}`, origin).toString();
+}
+
 export function buildCakeOrderHref(input: {
   cakeLink: string;
   weight: string;
