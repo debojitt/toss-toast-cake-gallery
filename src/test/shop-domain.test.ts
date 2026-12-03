@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BIRTHDAY_RELATIONSHIPS, CAKE_WEIGHTS, buildCakeOrderHref, WHATSAPP_NUMBER } from "@/lib/shop-domain";
 
-const base = { cakeReference: "abc12345", cakeLink: "https://example.com/?cake=abc", weight: "1 kg" };
+const base = { cakeLink: "https://example.com/cake-photo.jpg?token=abc", weight: "1 kg" };
 
 describe("Toss & Toast shop details", () => {
   it("uses the WhatsApp contact supplied by the shop owner", () => {
@@ -23,10 +23,16 @@ describe("Toss & Toast shop details", () => {
   it("includes the cake link, weight, flavour, date and cake text in the message", () => {
     const href = buildCakeOrderHref({ ...base, flavour: "Chocolate", date: "2026-11-20", cakeText: "Happy B'day Riya" });
     const message = new URL(href).searchParams.get("text") ?? "";
-    expect(message).toContain("https://example.com/?cake=abc");
+    expect(message).toContain("Cake photo: https://example.com/cake-photo.jpg?token=abc");
     expect(message).toContain("Weight: 1 kg");
     expect(message).toContain("Flavour: Chocolate");
     expect(message).toContain("20 November");
     expect(message).toContain("Happy B'day Riya");
+  });
+
+  it("does not include a reference code in the enquiry message", () => {
+    const message = new URL(buildCakeOrderHref(base)).searchParams.get("text") ?? "";
+    expect(message).not.toContain("Reference:");
+    expect(message).not.toContain("abc12345");
   });
 });

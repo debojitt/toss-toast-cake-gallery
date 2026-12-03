@@ -218,9 +218,8 @@ function ShopPage() {
   }
 
   function orderMessage(cake: Cake) {
-    const origin = typeof window === "undefined" ? "https://cake-gallery-tossandtoast.lovable.app" : window.location.origin;
     const weight = orderSize === "Custom" ? `Custom${customWeight.trim() ? ` (${customWeight.trim()})` : ""}` : orderSize;
-    return buildCakeOrderHref({ cakeReference: cake.id.slice(0, 8), cakeLink: `${origin}/?cake=${cake.id}`, weight, flavour: orderFlavour, ...(orderDate ? { date: orderDate } : {}), cakeText: orderText });
+    return buildCakeOrderHref({ cakeLink: cake.imageUrl, weight, flavour: orderFlavour, ...(orderDate ? { date: orderDate } : {}), cakeText: orderText });
   }
 
   async function createBirthdaySurprise(event: React.FormEvent<HTMLFormElement>) {

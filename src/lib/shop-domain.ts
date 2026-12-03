@@ -7,7 +7,6 @@ export const CAKE_WEIGHTS = ["500 gm", "1 kg", "1.5 kg", "2 kg", "Custom"] as co
 export const CAKE_FLAVOURS = ["Chocolate", "Vanilla", "Red velvet", "Butterscotch", "Pineapple", "Black forest", "Ask me"] as const;
 
 export function buildCakeOrderHref(input: {
-  cakeReference: string;
   cakeLink: string;
   weight: string;
   flavour?: string;
@@ -17,8 +16,7 @@ export function buildCakeOrderHref(input: {
   const lines = [
     "Hi Toss & Toast! 🎂 I’d love a custom cake like this one.",
     "",
-    `• Cake: ${input.cakeLink}`,
-    `• Reference: ${input.cakeReference}`,
+    `• Cake photo: ${input.cakeLink}`,
     `• Weight: ${input.weight}`,
   ];
   if (input.flavour) lines.push(`• Flavour: ${input.flavour}`);
